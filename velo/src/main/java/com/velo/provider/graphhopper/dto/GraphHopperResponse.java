@@ -15,6 +15,27 @@ public record GraphHopperResponse(
         long time,
         double ascend,
         double descend,
-        @JsonProperty("points") String polyline
+        @JsonProperty("points")
+        String polyline,
+        List<Double> bbox,
+        List<Instruction> instructions
+
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Instruction(
+        Double distance,
+        Double heading,
+        Integer sign,
+        List<Integer> interval,
+        String text,
+        Long time,
+        @JsonProperty("street_name")
+        String streetName,
+        @JsonProperty("exit_number")
+        Integer exitNumber,
+        @JsonProperty("turn_angle")
+        Double turnAngle
+
     ) {}
 }
