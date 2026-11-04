@@ -5,8 +5,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.velo.route.dto.RouteDTO;
 import com.velo.route.dto.RouteRequest;
+import com.velo.route.dto.RouteResponse;
 import com.velo.route.mapper.RouteMapper;
 import com.velo.route.service.RouteService;
 
@@ -21,8 +21,8 @@ public class RouteController {
     }
 
     @PostMapping("/route")
-    public ResponseEntity<RouteDTO> getRoute(@RequestBody RouteRequest request){
-        RouteDTO route = routeMapper.toDTO(routeService.getRoute(request.from(), request.to()));
+    public ResponseEntity<RouteResponse> getRoute(@RequestBody RouteRequest request){
+        RouteResponse route = routeMapper.toDTO(routeService.getRoute(request.from(), request.to()));
         return ResponseEntity.ok(route);
     }
 }
