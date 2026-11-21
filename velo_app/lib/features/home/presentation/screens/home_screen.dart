@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:velo_app/features/home/presentation/widgets/destination_search_bar.dart';
 
 import 'package:velo_app/features/map/presentation/widgets/app_map.dart';
+import 'package:velo_app/features/search/presentation/screens/search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -53,7 +54,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 alignment: Alignment.topCenter,
                 child: DestinationSearchBar(
                   onTap: () {
-
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SearchScreen(),
+                      ),
+                    );
                   },
                 ),
               ),
