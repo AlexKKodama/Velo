@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:velo_app/features/home/presentation/widgets/destination_search_bar.dart';
+import 'package:velo_app/features/location/domain/entities/location.dart';
 
 import 'package:velo_app/features/map/presentation/widgets/app_map.dart';
 import 'package:velo_app/features/search/presentation/screens/search_screen.dart';
@@ -12,7 +13,7 @@ class HomeScreen extends StatefulWidget {
     required this.initialCenter,
   });
 
-  final LatLng initialCenter;
+  final Location initialCenter;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -37,7 +38,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final options = MapOptions(
-      initialCenter: widget.initialCenter,
+      initialCenter: LatLng(
+        widget.initialCenter.latitude,
+        widget.initialCenter.longitude,
+      ),
       initialZoom: 15,
     );
     return Scaffold(

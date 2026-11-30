@@ -1,38 +1,36 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velo_app/features/home/presentation/screens/home_screen.dart';
-import 'package:velo_app/features/locationService/location_service.dart';
+import 'package:velo_app/features/location/di/location_dependencies.dart';
+import 'package:velo_app/features/location/domain/entities/location.dart';
 
-class StartupScreen extends StatefulWidget {
+class StartupScreen extends ConsumerStatefulWidget {
   const StartupScreen({super.key});
 
   @override
-  State<StartupScreen> createState() => _StartupScreenState();
+  ConsumerState<StartupScreen> createState() => _StartupScreenState();
 }
 
-class _StartupScreenState extends State<StartupScreen> {
+class _StartupScreenState extends ConsumerState<StartupScreen> {
+  static const Location _fallbackLocation = Location(
+    latitude: -23.5505,
+    longitude: -46.6333,
+  );
+
   @override
   void initState() {
     super.initState();
     _initialize();
   }
 
-  static const LatLng _fallbackLocation = LatLng(
-    -23.5505,
-    -46.6333,
-  );
-
-  Future<LatLng> _getInitialCenter() async {
+  Future<Location> _getInitialCenter() async {
     try {
-      final position = await getCurrentLocation().timeout(
-        const Duration(seconds: 3),
-      );
+      final getCurrentLocation = ref.read(getCurrentLocationProvider);
 
-      return LatLng(
-        position.latitude,
-        position.longitude,
+      return await getCurrentLocation().timeout(
+        const Duration(seconds: 10),
       );
     } on TimeoutException {
       debugPrint('Location request timed out.');
