@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:velo_app/core/di/mapbox_config_dependencies.dart';
 import 'package:velo_app/features/search/application/services/search_session_manager.dart';
 import 'package:velo_app/features/search/application/use_cases/retrieve_place.dart';
 import 'package:velo_app/features/search/application/use_cases/suggest_places.dart';
@@ -14,9 +15,7 @@ final dioProvider = Provider<Dio>((ref) {
 final mapboxProvider = Provider<MapboxProvider>((ref) {
   return MapboxProvider(
     dio: ref.watch(dioProvider),
-    accessToken: const String.fromEnvironment(
-      'MAPBOX_ACCESS_TOKEN',
-    ),
+    accessToken: ref.watch(MapboxConfigProvider).accessToken,
   );
 });
 
