@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velo_app/features/search/presentation/providers/search_provider.dart';
 import 'package:velo_app/features/search/presentation/widgets/location_search_bar.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:velo_app/features/startup/presentation/startup_screen.dart';
 
 class VeloApp extends StatelessWidget{
