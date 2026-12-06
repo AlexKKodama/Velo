@@ -15,7 +15,7 @@ final dioProvider = Provider<Dio>((ref) {
 final mapboxProvider = Provider<MapboxProvider>((ref) {
   return MapboxProvider(
     dio: ref.watch(dioProvider),
-    accessToken: ref.watch(MapboxConfigProvider).accessToken,
+    accessToken: ref.watch(mapboxConfigProvider).accessToken,
   );
 });
 

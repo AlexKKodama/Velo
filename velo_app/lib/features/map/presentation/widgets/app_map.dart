@@ -17,7 +17,7 @@ class AppMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mapboxConfig = ref.watch(MapboxConfigProvider);
+    final mapboxConfig = ref.watch(mapboxConfigProvider);
 
     return FlutterMap(
       mapController: controller,
