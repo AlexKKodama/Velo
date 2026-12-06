@@ -1,6 +1,6 @@
+import 'package:velo_app/core/models/entities/place.dart';
 import 'package:velo_app/features/search/data/models/mapbox_retrieve_response.dart';
 import 'package:velo_app/features/search/data/models/mapbox_suggest_response.dart';
-import 'package:velo_app/features/search/domain/entities/place.dart';
 import 'package:velo_app/features/search/domain/entities/place_suggestion.dart';
 
 class MapboxMapper {

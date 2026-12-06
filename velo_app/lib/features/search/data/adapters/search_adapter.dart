@@ -1,6 +1,6 @@
+import 'package:velo_app/core/models/entities/place.dart';
 import 'package:velo_app/features/search/data/mapper/mapbox_mapper.dart';
 import 'package:velo_app/features/search/data/providers/mapbox_provider.dart';
-import 'package:velo_app/features/search/domain/entities/place.dart';
 import 'package:velo_app/features/search/domain/entities/place_suggestion.dart';
 import 'package:velo_app/features/search/domain/repositories/search_repository.dart';
 

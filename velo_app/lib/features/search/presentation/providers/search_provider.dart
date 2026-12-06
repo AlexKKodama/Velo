@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:velo_app/core/models/entities/place.dart';
 import 'package:velo_app/features/search/di/search_dependencies.dart';
-import 'package:velo_app/features/search/domain/entities/place.dart';
 import 'package:velo_app/features/search/domain/entities/place_suggestion.dart';
 
 final searchProvider =

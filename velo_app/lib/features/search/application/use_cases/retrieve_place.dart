@@ -1,4 +1,4 @@
-import 'package:velo_app/features/search/domain/entities/place.dart';
+import 'package:velo_app/core/models/entities/place.dart';
 import 'package:velo_app/features/search/domain/repositories/search_repository.dart';
 
 class RetrievePlace {
