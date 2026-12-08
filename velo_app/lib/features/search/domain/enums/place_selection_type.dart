@@ -1,0 +1,4 @@
+enum PlaceSelectionType {
+  destination,
+  origin,
+}

@@ -1,11 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:velo_app/features/search/domain/enums/place_selection_type.dart';
 import 'package:velo_app/features/search/presentation/providers/search_provider.dart';
 import 'package:velo_app/features/search/presentation/widgets/location_search_bar.dart';
 import 'package:velo_app/features/search/presentation/widgets/location_suggestion_tile.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({
+    super.key,
+    this.selectionType = PlaceSelectionType.destination,
+  });
+
+  final PlaceSelectionType selectionType;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -43,6 +49,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final searchState = ref.watch(searchProvider);
 
+    final hint = switch (widget.selectionType) {
+      PlaceSelectionType.destination => 'Where to?',
+      PlaceSelectionType.origin => 'Choose starting point',
+    };
+
+    ref.listen(searchProvider, (previous, next) {
+      final place = next.selectedPlace;
+
+      if (previous?.selectedPlace == null && place != null) {
+        Navigator.pop(context, place);
+      }
+    });
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: SafeArea(
@@ -53,7 +72,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child:  LocationSearchBar(
                 controller: _destinationController,
-                hint: 'Where to?',
+                hint: hint,
                 focusNode: _searchFocusNode,
               ),
             ),
@@ -106,14 +125,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ],
                 );
               }),
-
-              if (searchState.selectedPlace != null)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'Selected: ${searchState.selectedPlace!.name}\n Coordinates: ${searchState.selectedPlace!.latitude}\n ${searchState.selectedPlace!.longitude}'
-                  ),
-                ),
           ],
         ),
       ),
