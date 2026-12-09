@@ -12,7 +12,7 @@ public class GraphHopperConfig {
     private String baseUrl;
 
     @Bean
-    public RestClient graphHoppeRestClient(){
+    public RestClient graphHopperRestClient(){
         return RestClient.builder()
             .baseUrl(baseUrl)
             .defaultHeader("Accept", "application/json")
