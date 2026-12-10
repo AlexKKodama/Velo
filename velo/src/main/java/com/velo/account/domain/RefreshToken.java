@@ -67,7 +67,11 @@ public class RefreshToken {
         return expiresAt;
     }
 
-    public boolean getRevoked(){
+    public void revoke(){
+        this.revoked = true;
+    }
+
+    public boolean isRevoked(){
         return revoked;
     }
 }

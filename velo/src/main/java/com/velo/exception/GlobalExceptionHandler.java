@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.velo.account.exception.EmailAlreadyExistsException;
 import com.velo.account.exception.InvalidCredentialsException;
+import com.velo.account.exception.InvalidRefreshTokenException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -23,5 +24,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .build();
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<Void> handleInvalidRefreshToken
+    (InvalidRefreshTokenException exception){
+        return ResponseEntity
+            .status(HttpStatus.UNAUTHORIZED)
+            .build();
     }
 }

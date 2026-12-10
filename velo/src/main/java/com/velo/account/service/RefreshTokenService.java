@@ -13,10 +13,15 @@ import org.springframework.stereotype.Service;
 
 import com.velo.account.domain.RefreshToken;
 import com.velo.account.domain.User;
+import com.velo.account.dto.RotatedRefreshToken;
+import com.velo.account.exception.InvalidRefreshTokenException;
 import com.velo.account.repository.RefreshTokenRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class RefreshTokenService {
+    private static final Duration REFRESH_TOKEN_EXPIRATION = Duration.ofDays(15);
     private final SecureRandom secureRandom = new SecureRandom();
     private final RefreshTokenRepository refreshTokenRepository;
 
@@ -34,16 +39,57 @@ public class RefreshTokenService {
                 .encodeToString(randomBytes);
     }
 
+    @Transactional
     public void create(User user, String refreshToken){
         Instant now = Instant.now();
+
         RefreshToken token = new RefreshToken(
             user,
-            hashToken(refreshToken),
+            refreshToken,
             now,
-            now.plus(Duration.ofDays(15))
+            now.plus(REFRESH_TOKEN_EXPIRATION)
         );
 
         refreshTokenRepository.save(token);
+    }
+
+    @Transactional
+    public RotatedRefreshToken rotate(String rawToken){
+        if(rawToken == null || rawToken.isBlank()){
+            throw new InvalidRefreshTokenException();
+        }
+
+        RefreshToken existing = refreshTokenRepository
+            .findByTokenHash(hashToken(rawToken))
+            .orElseThrow(InvalidRefreshTokenException::new);
+
+        if(existing.isRevoked() || !existing.getExpiresAt().isAfter(Instant.now())){
+            throw new InvalidRefreshTokenException();
+        }
+
+        existing.revoke();
+
+        String newRawToken = generateToken();
+
+        create(existing.getUser(), newRawToken);
+
+        return new RotatedRefreshToken(existing.getUser(), newRawToken);
+    }
+
+    @Transactional
+    public void revoke(String rawToken, Long userId){
+        if(rawToken == null || rawToken.isBlank()){
+            return;
+        }
+
+        refreshTokenRepository
+            .findByTokenHash(hashToken(rawToken))
+            .filter(token -> token.getUser().getId().equals(userId))
+            .ifPresent(token -> {
+                if(!token.isRevoked()){
+                    token.revoke();
+                }
+            });
     }
 
     private String hashToken(String token){
