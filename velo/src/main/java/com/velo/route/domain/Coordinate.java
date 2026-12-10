@@ -8,7 +8,7 @@ public record Coordinate (
     @DecimalMax("90.0")
     double lat,
 
-    @DecimalMin("-90.0")
-    @DecimalMax("90.0")
+    @DecimalMin("-180.0")
+    @DecimalMax("180.0")
     double lon
 ){}
