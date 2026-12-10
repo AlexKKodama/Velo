@@ -14,7 +14,6 @@ public class RouteService {
     }
 
     public Route getRoute(Coordinate from, Coordinate to){
-        Route route = routeProvider.calculateRoute(from, to);
-        return route;
+        return routeProvider.calculateRoute(from, to);
     }
 }
