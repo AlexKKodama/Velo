@@ -10,6 +10,8 @@ import com.velo.route.dto.RouteResponse;
 import com.velo.route.mapper.RouteMapper;
 import com.velo.route.service.RouteService;
 
+import jakarta.validation.Valid;
+
 @RestController
 public class RouteController {
     private final RouteService routeService;
@@ -21,7 +23,7 @@ public class RouteController {
     }
 
     @PostMapping("/route")
-    public ResponseEntity<RouteResponse> getRoute(@RequestBody RouteRequest request){
+    public ResponseEntity<RouteResponse> getRoute(@Valid @RequestBody RouteRequest request){
         RouteResponse route = routeMapper.toDTO(routeService.getRoute(request.from(), request.to()));
         return ResponseEntity.ok(route);
     }
