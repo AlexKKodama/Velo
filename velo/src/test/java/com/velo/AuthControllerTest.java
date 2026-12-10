@@ -61,7 +61,7 @@ class AuthControllerTest {
     }
 
     @Test
-    void shouldLoginuser() throws Exception {
+    void shouldLoginUser() throws Exception {
         mockMvc.perform(
             post("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -103,6 +103,21 @@ class AuthControllerTest {
         )
         .andExpect(status().isUnauthorized());
 
+    }
+
+    @Test
+    void shouldRejectLoginWithUnknownEmail() throws Exception{
+        mockMvc.perform(
+            post("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "email": "unknown@test.com",
+                        "password": "password"
+                    }
+                    """)
+        )
+        .andExpect(status().isUnauthorized());
     }
 
 }
