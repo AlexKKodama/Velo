@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:velo_app/core/di/velo_config_dependencies.dart';
 import 'package:velo_app/features/navigation/data/adapters/route_adapter.dart';
 import 'package:velo_app/features/navigation/data/mappers/route_mapper.dart';
 import 'package:velo_app/features/navigation/data/mappers/route_request_mapper.dart';
@@ -9,7 +10,7 @@ import 'package:velo_app/features/navigation/domain/repositories/route_repositor
 final routeDioProvider = Provider<Dio>((ref) {
   return Dio(
     BaseOptions(
-      baseUrl: '',
+      baseUrl: ref.watch(veloConfigProvider).veloBaseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 15),
     ),
