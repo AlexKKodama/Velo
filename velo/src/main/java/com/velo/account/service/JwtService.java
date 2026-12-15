@@ -77,6 +77,7 @@ public class JwtService {
 
             return claims.getSubject() != null
                 && !claims.getSubject().isBlank()
+                && claims.getExpiration() != null
                 && issuer.equals(claims.getIssuer())
                 && claims.getAudience() != null
                 && claims.getAudience().contains(audience);
