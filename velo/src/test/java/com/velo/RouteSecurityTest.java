@@ -6,6 +6,7 @@ import java.util.List;
 
 import javax.crypto.SecretKey;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -345,5 +346,82 @@ public class RouteSecurityTest {
                 .content(ROUTE_REQUEST)
         )
         .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRejectTokenWithoutExpiration() throws Exception{
+        SecretKey key = Keys.hmacShaKeyFor(
+            jwtSecret.getBytes(StandardCharsets.UTF_8)
+        );
+
+        String token = Jwts.builder()
+            .subject("1")
+            .issuer("velo-api")
+            .audience()
+                .add("velo-client")
+                .and()
+            .issuedAt(new Date())
+            .signWith(key)
+            .compact();
+
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(routeProvider);
+    }
+
+    @Test
+    void shouldRejectEmptyBearerToken() throws Exception{
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer ")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(routeProvider);
+    }
+
+    @Test
+    void shouldNotCreateHttpSession() throws Exception{
+        User user = userRepository.save(
+            new User(
+                "statelessuser",
+                "stateless@test.com",
+                passwordEncoder.encode("password")
+            )
+        );
+
+        String token = generateTokenForUserId(user.getId());
+
+        when(routeProvider.calculateRoute(
+            org.mockito.ArgumentMatchers.any(),
+            org.mockito.ArgumentMatchers.any()
+        )).thenReturn(
+            new Route(
+                "encoded-polyline",
+                1500.0,
+                120000,
+                List.of()
+            )
+        );
+
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isOk())
+        .andDo(result ->
+            assertNull(result.getRequest().getSession(false))
+        );
+
     }
 }
