@@ -2,11 +2,11 @@ package com.velo.config;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.velo.account.domain.User;
@@ -32,6 +32,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
     }
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request){
+        String path = request.getServletPath();
+
+        return path.equals("/auth/login")
+            || path.equals("/auth/register")
+            || path.equals("/auth/refresh");
+    }
+
+    @Override
     protected void doFilterInternal(
         HttpServletRequest request,
         HttpServletResponse response,
@@ -39,7 +48,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
     ) throws ServletException, IOException{
         String authHeader = request.getHeader("Authorization");
 
-        if(authHeader == null || !authHeader.startsWith("Bearer ")){
+        if(authHeader == null){
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if(!authHeader.startsWith("Bearer ")){
             filterChain.doFilter(request, response);
             return;
         }
@@ -48,19 +62,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
         try{
             if(!jwtService.isTokenValid(token)){
-                filterChain.doFilter(request, response);
+                response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED
+                );
                 return;
             }
 
             Long userId = Long.valueOf(jwtService.extractUserId(token));
 
-            Optional<User> optionalUser = userRepository.findById(userId);
+            User user = userRepository.findById(userId).orElse(null);
 
-            if(optionalUser.isPresent()
-               && SecurityContextHolder.getContext().getAuthentication() == null){
+            if(user == null){
+                response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED
+                );
+                return;
+            }
 
-                User user = optionalUser.get();
-
+            if(SecurityContextHolder.getContext().getAuthentication() == null){
                 UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
                         user,
@@ -69,8 +88,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
                     );
 
                 authentication.setDetails(
-                    new org.springframework.security.web.authentication
-                        .WebAuthenticationDetailsSource()
+                    new WebAuthenticationDetailsSource()
                         .buildDetails(request)
                 );
 
@@ -82,7 +100,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
             }
 
         }catch(JwtException | IllegalArgumentException e){
+            SecurityContextHolder.clearContext();
 
+            response.sendError(
+                HttpServletResponse.SC_UNAUTHORIZED
+            );
+            return;
         }
 
         filterChain.doFilter(request, response);
