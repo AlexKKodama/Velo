@@ -20,9 +20,17 @@ public class JwtService {
     private static final long ACCESS_TOKEN_EXPIRATION = 15 * 60 * 1000L;
 
     private final SecretKey key;
+    private final String issuer;
+    private final String audience;
 
-    public JwtService(@Value("${JWT_SECRET}") String secret){
+    public JwtService(
+        @Value("${JWT_SECRET}") String secret,
+        @Value("${jwt.issuer}") String issuer,
+        @Value("${jwt.audience}") String audience
+    ){
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.issuer = issuer;
+        this.audience = audience;
     }
 
     public String generateToken(User user){
@@ -30,6 +38,10 @@ public class JwtService {
 
         return Jwts.builder()
                 .subject(user.getId().toString())
+                .issuer(issuer)
+                .audience()
+                    .add(audience)
+                    .and()
                 .claim("email", user.getEmail())
                 .issuedAt(now)
                 .expiration(
@@ -64,8 +76,11 @@ public class JwtService {
             Claims claims = extractAllClaims(token);
 
             return claims.getSubject() != null
-                && claims.getExpiration() != null
-                && claims.getExpiration().after(new Date());
+                && !claims.getSubject().isBlank()
+                && issuer.equals(claims.getIssuer())
+                && claims.getAudience() != null
+                && claims.getAudience().contains(audience);
+
         } catch(JwtException | IllegalArgumentException e){
             return false;
         }
