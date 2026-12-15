@@ -18,6 +18,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 import com.velo.account.domain.User;
+import com.velo.account.domain.UserRole;
 import com.velo.account.repository.UserRepository;
 
 @SpringBootTest
@@ -57,6 +58,7 @@ class AuthControllerTest {
 
         assertEquals("testuser", user.getUsername());
         assertEquals("user@test.com", user.getEmail());
+        assertEquals(UserRole.USER, user.getRole());
         assertNotEquals("password", user.getHash());
     }
 
