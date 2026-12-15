@@ -88,10 +88,12 @@ public class RouteSecurityTest {
 
         return Jwts.builder()
             .subject(userId.toString())
+            .issuer("velo-api")
+            .audience()
+                .add("velo-client")
+                .and()
             .issuedAt(now)
-            .expiration(
-                new Date(now.getTime() + 60_000)
-            )
+            .expiration(new Date(now.getTime() + 60_000))
             .signWith(key)
             .compact();
     }
@@ -178,5 +180,170 @@ public class RouteSecurityTest {
         .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(routeProvider);
+    }
+
+    @Test
+    void shouldRejectExpiredToken() throws Exception{
+        SecretKey key = Keys.hmacShaKeyFor(
+            jwtSecret.getBytes(StandardCharsets.UTF_8)
+        );
+
+        Date now = new Date();
+
+        String expiredToken = Jwts.builder()
+            .subject("1")
+            .issuer("velo-api")
+            .audience()
+                .add("velo-client")
+                .and()
+            .issuedAt(new Date(now.getTime() - 120_000))
+            .expiration(new Date(now.getTime() - 60_000))
+            .signWith(key)
+            .compact();
+
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer " + expiredToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRejectTokenWithWrongIssuer() throws Exception{
+        SecretKey key = Keys.hmacShaKeyFor(
+            jwtSecret.getBytes(StandardCharsets.UTF_8)
+        );
+
+        Date now = new Date();
+
+        String token = Jwts.builder()
+            .subject("1")
+            .issuer("untrusted-issuer")
+            .audience()
+                .add("velo-client")
+                .and()
+            .issuedAt(now)
+            .expiration(new Date(now.getTime() + 60_000))
+            .signWith(key)
+            .compact();
+
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRejectTokenWithWrongAudience() throws Exception{
+        SecretKey key = Keys.hmacShaKeyFor(
+            jwtSecret.getBytes(StandardCharsets.UTF_8)
+        );
+
+        Date now = new Date();
+
+        String token = Jwts.builder()
+            .subject("1")
+            .issuer("velo-api")
+            .audience()
+                .add("untrusted-client")
+                .and()
+            .issuedAt(now)
+            .expiration(new Date(now.getTime() + 60_000))
+            .signWith(key)
+            .compact();
+
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRejectInvalidSignature() throws Exception{
+        String wrongSecret = "This-is-an-invalid-secret-for-the-test";
+        SecretKey wrongKey = Keys.hmacShaKeyFor(
+            wrongSecret.getBytes(StandardCharsets.UTF_8)
+        );
+
+        Date now = new Date();
+
+        String token = Jwts.builder()
+            .subject("1")
+            .issuer("velo-api")
+            .audience()
+                .add("velo-client")
+                .and()
+            .issuedAt(now)
+            .expiration(new Date(now.getTime() + 60_000))
+            .signWith(wrongKey)
+            .compact();
+
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRejectMissingIssuer() throws Exception{
+        SecretKey key = Keys.hmacShaKeyFor(
+            jwtSecret.getBytes(StandardCharsets.UTF_8)
+        );
+
+        Date now = new Date();
+
+        String token = Jwts.builder()
+            .subject("1")
+            .audience()
+                .add("velo-client")
+                .and()
+            .issuedAt(now)
+            .expiration(new Date(now.getTime() + 60_000))
+            .signWith(key)
+            .compact();
+
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRejectMissingAudience() throws Exception{
+        SecretKey key = Keys.hmacShaKeyFor(
+            jwtSecret.getBytes(StandardCharsets.UTF_8)
+        );
+
+        Date now = new Date();
+
+        String token = Jwts.builder()
+            .subject("1")
+            .issuer("velo-api")
+            .issuedAt(now)
+            .expiration(new Date(now.getTime() + 60_000))
+            .signWith(key)
+            .compact();
+
+        mockMvc.perform(
+            post("/route")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ROUTE_REQUEST)
+        )
+        .andExpect(status().isUnauthorized());
     }
 }
